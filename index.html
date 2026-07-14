@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Virtudes en Familia — Prototipo</title>
+<style>
+  :root{
+    --terracota: #c1694a;
+    --terracota-dark: #a8543a;
+    --crema: #faf3e8;
+    --crema-2: #f2e6d3;
+    --oliva: #7d8c5c;
+    --oliva-dark: #5f6c44;
+    --texto: #4a3b32;
+    --texto-suave: #7a6a5d;
+    --card-bg: #ffffff;
+    --sombra: 0 2px 10px rgba(74,59,50,0.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --crema: #221b16;
+      --crema-2: #2c2019;
+      --texto: #f0e6d8;
+      --texto-suave: #cbb9a8;
+      --card-bg: #2f251e;
+      --sombra: 0 2px 10px rgba(0,0,0,0.35);
+    }
+  }
+  *{ box-sizing: border-box; }
+  body{
+    margin:0; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--crema); color: var(--texto);
+    -webkit-font-smoothing: antialiased;
+  }
+  .app{ max-width: 480px; margin: 0 auto; min-height: 100vh; padding: 20px 18px 60px; }
+  header.top{ text-align:center; padding: 10px 0 22px; }
+  header.top .logo{ font-size: 40px; line-height:1; }
+  header.top h1{ font-size: 21px; margin: 8px 0 2px; letter-spacing: .2px; }
+  header.top p{ margin:0; color: var(--texto-suave); font-size: 14.5px; }
+
+  .grid{ display:grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 6px; }
+  .card-home{
+    background: var(--card-bg); border-radius: 18px; padding: 20px 14px;
+    box-shadow: var(--sombra); text-align:center; cursor:pointer; border:none;
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+    font-family:inherit; color: var(--texto);
+  }
+  .card-home .ico{ font-size: 30px; }
+  .card-home .titulo{ font-size: 14.5px; font-weight:600; line-height:1.25; }
+  .card-home:active{ transform: scale(.97); }
+  .card-home.accent{ background: var(--terracota); color:#fff; }
+  .card-home.accent .titulo{ color:#fff; }
+
+  section.detalle{ display:none; }
+  section.detalle.activa{ display:block; animation: fade .25s ease; }
+  @keyframes fade{ from{opacity:0; transform: translateY(6px);} to{opacity:1; transform:none;} }
+
+  .volver{
+    display:inline-flex; align-items:center; gap:6px; background:none; border:none;
+    color: var(--oliva-dark); font-weight:600; font-size:14.5px; padding: 6px 0 16px;
+    cursor:pointer; font-family:inherit;
+  }
+  .encabezado-detalle{ margin-bottom: 16px; }
+  .encabezado-detalle h2{ font-size: 20px; margin: 0 0 4px; }
+  .encabezado-detalle .fuente{ font-size: 12.5px; color: var(--texto-suave); }
+
+  .badge{
+    display:inline-block; background: var(--oliva); color:#fff; font-size:12px;
+    font-weight:600; padding: 3px 10px; border-radius: 999px; margin: 2px 4px 2px 0;
+  }
+  .badge.terracota{ background: var(--terracota); }
+
+  .card{
+    background: var(--card-bg); border-radius: 16px; padding: 16px 16px;
+    box-shadow: var(--sombra); margin-bottom: 14px;
+  }
+  .card h3{ margin: 0 0 8px; font-size: 15.5px; }
+  .card p{ margin: 0 0 6px; font-size: 14.5px; line-height:1.5; }
+  .card p:last-child{ margin-bottom:0; }
+  .card .cita{ font-style: italic; color: var(--texto-suave); border-left: 3px solid var(--oliva); padding-left:10px; margin: 8px 0; }
+
+  /* Plan de Acción — selector de días */
+  .dias{ display:flex; gap:8px; justify-content:space-between; margin: 4px 0 18px; }
+  .dia-btn{
+    flex:1; aspect-ratio: 1; border-radius: 50%; border: none; background: var(--crema-2);
+    color: var(--texto); font-weight:700; font-size:14px; cursor:pointer; font-family:inherit;
+  }
+  .dia-btn.activo{ background: var(--terracota); color:#fff; }
+  .dia-btn.hecho{ background: var(--oliva); color:#fff; }
+
+  /* Causas (botón de emergencia) */
+  .causa{ margin-bottom: 12px; }
+  .causa-cabeza{
+    width:100%; text-align:left; background: var(--card-bg); border: none; border-radius: 14px;
+    padding: 13px 14px; font-family:inherit; font-size:14.5px; font-weight:600; color: var(--texto);
+    box-shadow: var(--sombra); cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:10px;
+  }
+  .causa-cabeza .n{ background: var(--terracota); color:#fff; border-radius:50%; width:22px; height:22px;
+    display:inline-flex; align-items:center; justify-content:center; font-size:12px; flex:none; }
+  .causa-cuerpo{ display:none; padding: 12px 14px 4px; }
+  .causa.abierta .causa-cuerpo{ display:block; }
+  .causa.abierta .flecha{ transform: rotate(180deg); }
+  .flecha{ transition: transform .2s ease; color: var(--texto-suave); }
+
+  .rotar{
+    margin-top:8px; background: var(--crema-2); border: none; border-radius: 10px;
+    padding: 7px 12px; font-size: 13px; font-weight:600; color: var(--oliva-dark);
+    cursor:pointer; font-family:inherit; display:inline-flex; align-items:center; gap:6px;
+  }
+
+  .frase-calma{
+    background: var(--oliva); color:#fff; border-radius:16px; padding:16px; margin-top:6px;
+    font-size:14.5px; line-height:1.5; text-align:center;
+  }
+
+  .lista-tip{ margin:0; padding-left: 18px; }
+  .lista-tip li{ margin-bottom:10px; font-size:14.5px; line-height:1.5; }
+
+  footer.nota{ text-align:center; color: var(--texto-suave); font-size:12px; margin-top:26px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ===== HOME ===== -->
+  <section id="home">
+    <header class="top">
+      <div class="logo">🌿</div>
+      <h1>Virtudes en Familia</h1>
+      <p>Prototipo rápido — contenido de muestra</p>
+    </header>
+
+    <div class="grid">
+      <button class="card-home accent" onclick="mostrar('plan')">
+        <div class="ico">🗓️</div>
+        <div class="titulo">Plan de Acción</div>
+      </button>
+      <button class="card-home" onclick="mostrar('liturgia')">
+        <div class="ico">⛪</div>
+        <div class="titulo">Liturgia en Familia</div>
+      </button>
+      <button class="card-home" onclick="mostrar('jose')">
+        <div class="ico">🧭</div>
+        <div class="titulo">Cómo corregir a José</div>
+      </button>
+      <button class="card-home" onclick="mostrar('educacion5')">
+        <div class="ico">📘</div>
+        <div class="titulo">Consejos 5 años</div>
+      </button>
+      <button class="card-home accent" onclick="mostrar('misa')">
+        <div class="ico">🙏</div>
+        <div class="titulo">Vivir la Misa</div>
+      </button>
+    </div>
+
+    <footer class="nota">Datos de muestra a partir de una revisión superficial del material — no es la minería completa.</footer>
+  </section>
+
+  <!-- ===== PLAN DE ACCIÓN ===== -->
+  <section class="detalle" id="plan">
+    <button class="volver" onclick="volver()">← Volver</button>
+    <div class="encabezado-detalle">
+      <h2>Berrinches por cansancio</h2>
+      <div><span class="badge terracota">Templanza</span><span class="badge">7 días</span></div>
+      <p class="fuente">Fuente: Pe. Paulo Ricardo — "Cómo Educar las Emociones de tu Hijo"</p>
+    </div>
+
+    <div class="dias" id="dias">
+      <!-- generado por JS -->
+    </div>
+
+    <div class="card">
+      <h3 id="dia-titulo">Día 1 — Observar</h3>
+      <p id="dia-texto">Anota en la noche cuándo fue el berrinche de hoy y cuánto había dormido o comido José antes. No corrijas todavía: solo observa el patrón.</p>
+    </div>
+
+    <div class="card">
+      <h3>Por qué funciona</h3>
+      <p>El cansancio es el disparador número uno de sus berrinches. Prevenir la rutina de sueño y comida evita más rabietas que corregirlas una a una en caliente.</p>
+    </div>
+  </section>
+
+  <!-- ===== LITURGIA EN FAMILIA ===== -->
+  <section class="detalle" id="liturgia">
+    <button class="volver" onclick="volver()">← Volver</button>
+    <div class="encabezado-detalle">
+      <h2>Liturgia en Familia</h2>
+      <p class="fuente">Fuente: Fernando Corominas — serie "Cómo Vivir la Liturgia en Familia" (EWTN)</p>
+    </div>
+
+    <div class="card">
+      <h3>Los 3 pilares</h3>
+      <p>🔸 Rosario diario en familia<br>🔸 Confesión frecuente<br>🔸 Espíritu de oración en el hogar</p>
+    </div>
+
+    <div class="card">
+      <h3>El principio: prevenir con el ejemplo</h3>
+      <p>En los primeros 12 años se siembra el hábito — más por ejemplo que por sermón.</p>
+      <p class="cita">"Basta que los padres lo vivan para que ellos quieran hacerlo. Hay que dar libertad siempre, pero animando."</p>
+    </div>
+
+    <div class="card">
+      <h3>Vivir el año litúrgico en casa</h3>
+      <p>Cada tiempo litúrgico con un gesto concreto en el hogar, no solo en misa: Adviento, Navidad, Miércoles de Ceniza (recibir la ceniza en familia), Cuaresma, Semana Santa, Pascua.</p>
+    </div>
+
+    <div class="card">
+      <h3>¿Cómo explicarle a José que Dios existe?</h3>
+      <p>Con sencillez: casi toda la humanidad, a lo largo de la historia, ha creído en Dios. Y el orden tan preciso del universo — el sol, las estaciones, las cosechas — habla de que alguien lo sostiene.</p>
+    </div>
+  </section>
+
+  <!-- ===== CÓMO CORREGIR A JOSÉ ===== -->
+  <section class="detalle" id="jose">
+    <button class="volver" onclick="volver()">← Volver</button>
+    <div class="encabezado-detalle">
+      <h2>Cómo corregir a José</h2>
+      <div><span class="badge terracota">Humildad</span><span class="badge">Mansedumbre</span></div>
+      <p class="fuente">Fuente: Pe. Paulo Ricardo — "Los Cuatro Temperamentos" + Perfil Profundo de la familia</p>
+    </div>
+
+    <div id="causas"><!-- generado por JS --></div>
+
+    <div class="frase-calma">
+      💬 Frase de calma para el padre/madre:<br>
+      <strong>"No estás fallando. Él no desafía por maldad, sino por temperamento y por edad."</strong>
+    </div>
+  </section>
+
+  <!-- ===== CONSEJOS DE EDUCACIÓN 5 AÑOS ===== -->
+  <section class="detalle" id="educacion5">
+    <button class="volver" onclick="volver()">← Volver</button>
+    <div class="encabezado-detalle">
+      <h2>Consejos de educación — 5 años</h2>
+      <p class="fuente">Fuente: Conferencias IEEE — "Educación en positivo" (autoridad y obediencia)</p>
+    </div>
+
+    <div class="card">
+      <ul class="lista-tip">
+        <li><strong>No grites al dar una orden.</strong> No hace falta repetirla diez veces si la consecuencia se aplica bien.</li>
+        <li><strong>Exige pocas cosas, pero que se cumplan siempre.</strong> Mejor 2-3 normas firmes que 10 a medias.</li>
+        <li><strong>Avisa la consecuencia antes, y cúmplela.</strong> Nunca la retires a mitad de camino ni amenaces en vano.</li>
+        <li><strong>Reconoce y elogia cuando obedece</strong>, con algo concreto: "sé que te costó, y lo lograste".</li>
+        <li><strong>El ejemplo pesa más que el sermón.</strong> Que vea que papá y mamá también obedecen (a su jefe, el uno al otro).</li>
+        <li><strong>Un modelo para contarle:</strong> la Virgen María ("hágase en mí según tu palabra") y Jesús obediente en Nazaret.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== VIVIR LA MISA ===== -->
+  <section class="detalle" id="misa">
+    <button class="volver" onclick="volver()">← Volver</button>
+    <div class="encabezado-detalle">
+      <h2>Ayudar a José a vivir la Misa</h2>
+      <div><span class="badge terracota">Piedad</span><span class="badge">7 días</span></div>
+      <p class="fuente">Fuente: Perfil Profundo de la Familia + Pe. Paulo Ricardo</p>
+    </div>
+
+    <div class="dias" id="dias-misa"></div>
+
+    <div class="card">
+      <h3 id="dia-titulo-misa">Día 1 — Observar</h3>
+      <p id="dia-texto-misa">Anota en qué momento de la misa se resiste más (entrada, homilía, comunión, final) y si venía cansado o recién despertando.</p>
+    </div>
+
+    <div class="card">
+      <h3>Por qué funciona</h3>
+      <p>José no rechaza rezar: rechaza el formato largo, quieto y presionado. Cuando la oración es breve, compartida y sin exigir, sí entra — como ya pasa en el auto con el rosario.</p>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  function mostrar(id){
+    document.getElementById('home').style.display = 'none';
+    document.querySelectorAll('.detalle').forEach(s => s.classList.remove('activa'));
+    document.getElementById(id).classList.add('activa');
+    window.scrollTo(0,0);
+  }
+  function volver(){
+    document.querySelectorAll('.detalle').forEach(s => s.classList.remove('activa'));
+    document.getElementById('home').style.display = 'block';
+    window.scrollTo(0,0);
+  }
+
+  // ---- Plan de Acción: selector de 7 días ----
+  const dias = [
+    { t: "Día 1 — Observar", x: "Anota en la noche cuándo fue el berrinche de hoy y cuánto había dormido o comido José antes. No corrijas todavía: solo observa el patrón." },
+    { t: "Día 2 — Prevenir", x: "Fija una rutina de siesta/cena a la misma hora, aunque haya visitas o planes cambiados ese día." },
+    { t: "Día 3 — Guion en caliente", x: "Nombra ('veo que estás muy cansado') → respira/ora con él → recién después corrige. No razones en pleno berrinche." },
+    { t: "Día 4 — Repetir sin desanimarte", x: "Si un día falla, no pasa nada: vuelve al guion. La constancia importa más que la perfección." },
+    { t: "Día 5 — Canal físico", x: "Antes de la charla, dale un canal de descarga acorde a su energía (correr, apretar un cojín)." },
+    { t: "Día 6 — Reforzar", x: "Reconoce en voz alta cuando logra calmarse más rápido: 'hoy te calmaste tú solo, ¡campeón!'." },
+    { t: "Día 7 — Revisar en pareja", x: "Miren juntos la bitácora: ¿qué funcionó esta semana? Ajusten el plan para la próxima." },
+  ];
+  const diasEl = document.getElementById('dias');
+  dias.forEach((d, i) => {
+    const b = document.createElement('button');
+    b.className = 'dia-btn' + (i === 0 ? ' activo' : '');
+    b.textContent = i + 1;
+    b.onclick = () => seleccionarDia(i);
+    diasEl.appendChild(b);
+  });
+  function seleccionarDia(i){
+    document.querySelectorAll('.dia-btn').forEach((b, idx) => {
+      b.classList.toggle('activo', idx === i);
+      b.classList.toggle('hecho', idx < i);
+    });
+    document.getElementById('dia-titulo').textContent = dias[i].t;
+    document.getElementById('dia-texto').textContent = dias[i].x;
+  }
+
+  // ---- Cómo corregir a José: 5 causas con variante rotable ----
+  const causas = [
+    {
+      titulo: "No se ve a sí mismo, culpa a otros",
+      variantes: [
+        "Modelo Don Bosco: háblale de la fealdad del acto y la belleza de la virtud — nunca a la fuerza ni ridiculizándolo.",
+        "Ayúdalo a ver por dentro por qué algo estuvo mal, en vez de imponerlo desde fuera: 'mira lo que pasó cuando...' en vez de 'eres malo'."
+      ]
+    },
+    {
+      titulo: "Le hiere el orgullo / que se rían de él",
+      variantes: [
+        "Corrige en privado, salvando su cara. Nunca delante de visitas ni con tono de burla.",
+        "Si algo hay que decirle delante de otros, hazlo con un gesto discreto, y habla en serio después, a solas."
+      ]
+    },
+    {
+      titulo: "El berrinche 'cala hondo' (no se pasa solo)",
+      variantes: [
+        "Nombra → respira/ora con él → gestiona. Y reconecta más tarde ese mismo día: no asumas que ya se le pasó.",
+        "Dale un canal físico antes de hablar (correr, apretar algo) — recién con la intensidad baja, entra la enseñanza."
+      ]
+    },
+    {
+      titulo: "Necesita mando y protagonismo",
+      variantes: [
+        "Dale un rol antes de que lo tome por la fuerza: 'tú repartes las servilletas', 'enséñales tu torre'.",
+        "Ofrécele opciones controladas: '¿el azul o el rojo?' — siente que decide, sin que él gobierne toda la sala."
+      ]
+    },
+    {
+      titulo: "El castigo no le afecta (\"cuerudo\")",
+      variantes: [
+        "Consecuencia anticipada, breve y CUMPLIDA siempre — nunca amenaces algo que después no vas a cumplir.",
+        "Que la consecuencia le quite algo que realmente le importa (público, juego), no un castigo genérico y fuerte."
+      ]
+    }
+  ];
+  const causasEl = document.getElementById('causas');
+  causas.forEach((c, i) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'causa';
+    wrap.innerHTML = `
+      <button class="causa-cabeza" onclick="toggleCausa(${i})">
+        <span><span class="n">${i+1}</span> ${c.titulo}</span>
+        <span class="flecha">▾</span>
+      </button>
+      <div class="causa-cuerpo">
+        <p id="causa-texto-${i}">${c.variantes[0]}</p>
+        <button class="rotar" onclick="rotarCausa(${i}, event)">🔄 Ver otro consejo</button>
+      </div>`;
+    causasEl.appendChild(wrap);
+  });
+  // ---- Vivir la Misa: selector de 7 días ----
+  const diasMisa = [
+    { t: "Día 1 — Observar", x: "Anota en qué momento de la misa se resiste más (entrada, homilía, comunión, final) y si venía cansado o recién despertando." },
+    { t: "Día 2 — La ventana de la mañanita", x: "Si pueden, vayan a una misa temprano, cuando todavía está despertando: es cuando más atiende. Aprovechen esa ventana." },
+    { t: "Día 3 — Dale una misión", x: "Antes de entrar, dale algo puntual para observar o hacer: 'cuenta cuántas veces el padre dice Señor' o 'avísame cuándo nos ponemos de pie'." },
+    { t: "Día 4 — Oración corta y un gesto", x: "No le exijas rezar todo. Pide solo un gesto (la señal de la cruz él solo) y reconócelo: '¡hoy la hiciste tú solo, campeón!'." },
+    { t: "Día 5 — Nunca forzar en caliente", x: "Si se tapa los oídos, baja la presión. No repitas 'reza el Ave María'. Modela rezando ustedes, sin exigirle a él." },
+    { t: "Día 6 — Aprovecha el auto", x: "Refuercen el rosario en el auto, donde sí participa la mayoría de las veces: es el 'molde' que ya funciona, repítanlo esta semana." },
+    { t: "Día 7 — Reconoce lo mínimo", x: "Cierren la semana reconociendo lo logrado, por pequeño que sea, sin presionar por más. La piedad se siembra, no se arranca." },
+  ];
+  const diasMisaEl = document.getElementById('dias-misa');
+  diasMisa.forEach((d, i) => {
+    const b = document.createElement('button');
+    b.className = 'dia-btn' + (i === 0 ? ' activo' : '');
+    b.textContent = i + 1;
+    b.onclick = () => seleccionarDiaMisa(i);
+    diasMisaEl.appendChild(b);
+  });
+  function seleccionarDiaMisa(i){
+    document.querySelectorAll('#dias-misa .dia-btn').forEach((b, idx) => {
+      b.classList.toggle('activo', idx === i);
+      b.classList.toggle('hecho', idx < i);
+    });
+    document.getElementById('dia-titulo-misa').textContent = diasMisa[i].t;
+    document.getElementById('dia-texto-misa').textContent = diasMisa[i].x;
+  }
+
+  const estadoCausa = causas.map(() => 0);
+  function toggleCausa(i){
+    document.querySelectorAll('.causa')[i].classList.toggle('abierta');
+  }
+  function rotarCausa(i, ev){
+    ev.stopPropagation();
+    estadoCausa[i] = (estadoCausa[i] + 1) % causas[i].variantes.length;
+    document.getElementById('causa-texto-' + i).textContent = causas[i].variantes[estadoCausa[i]];
+  }
+</script>
+</body>
+</html>
